@@ -28,11 +28,15 @@ const unescapeAttr = (s: string): string => s.replace(/&quot;/g, '"').replace(/&
  * Throws when the page is not the shape we know.
  */
 export function parseAddonPage(html: string, flavor: string = FLAVOR): WagoRelease | null {
-  const m = /\sdata-page="([^"]*)"/.exec(html);
-  if (!m) throw new Error('the page has no data-page block (Wago may have changed its site)');
+  // Wago now sends the page data as the body of <script data-page="app" type="application/json">; it used to be
+  // the escaped value of a data-page attribute (Inertia's older form). Read the script form first, as the attribute
+  // regex would otherwise match that tag's own data-page="app".
+  const script = /<script\b[^>]*\sdata-page="[^"]*"[^>]*>([\s\S]*?)<\/script>/i.exec(html);
+  const attr = script ? null : /\sdata-page="([^"]*)"/.exec(html);
+  if (!script && !attr) throw new Error('the page has no data-page block (Wago may have changed its site)');
   let page: any;
   try {
-    page = JSON.parse(unescapeAttr(m[1]));
+    page = JSON.parse(script ? script[1] : unescapeAttr(attr![1]));
   } catch {
     throw new Error('the page data is not valid JSON (Wago may have changed its site)');
   }

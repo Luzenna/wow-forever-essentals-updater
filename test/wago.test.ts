@@ -78,6 +78,10 @@ test('the page parser reads the forever release, and says what changed when the 
   assert.equal(parseAddonPage(html, 'retail')?.label, '1');
   assert.equal(parseAddonPage(pageHtml({ retail: { label: '1' } })), null, 'no forever build');
   assert.equal(parseAddonPage(pageHtml([])), null, 'PHP sends "no releases" as []');
+  // Wago's newer form: the data is the body of <script data-page="app" type="application/json">, not an attribute value.
+  const scriptForm = `<body><script data-page="app" type="application/json">${JSON.stringify({ props: { metadata: { recent_releases: { forever: { label: '358', changelog: 'a & <b>' } } } } }).replace(/\//g, '\/')}</script></body>`;
+  assert.equal(parseAddonPage(scriptForm)?.label, '358');
+  assert.equal(parseAddonPage(scriptForm)?.changelog, 'a & <b>', 'script bodies are not entity-escaped');
   assert.throws(() => parseAddonPage('<html>nothing here</html>'), /no data-page block/);
   assert.throws(() => parseAddonPage('<div data-page="{oops"></div>'), /not valid JSON/);
   assert.throws(() => parseAddonPage(`<div data-page="${esc(JSON.stringify({ props: {} }))}"></div>`), /no release list/);
