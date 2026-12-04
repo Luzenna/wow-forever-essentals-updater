@@ -48,8 +48,8 @@ export const BUILTIN: AddonEntry[] = [
   // Forever Guide (LFYZ) is only on CurseForge, where third-party downloads are off, so it is one pinned file (size and
   // sha256 checked) that never updates by itself. Re-pin it by editing the entry when a new file comes out.
   {
-    id: 'foreverguide', title: 'Forever Guide', blurb: 'dungeon quests, boss loot, recipes and books in one window (fixed version 1.39.24)', folders: ['ForeverGuide'], optIn: true,
-    url: { version: '1.39.24', href: 'https://mediafilez.forgecdn.net/files/9794/658/ForeverGuide-1.39.24.zip', size: 18201517, sha256: 'edafff5e62ebf839e4fd2d5c43152cd6edd967d8d161e0bfa56ba0a6926492b9' },
+    id: 'foreverguide', title: 'Forever Guide', blurb: 'dungeon quests, boss loot, recipes and books in one window (fixed version 1.39.28)', folders: ['ForeverGuide'], optIn: true,
+    url: { version: '1.39.28', href: 'https://mediafilez.forgecdn.net/files/9929/483/ForeverGuide-1.39.28.zip', size: 18344859, sha256: '71befca4b8bdd63dca921e837923d45bdd52e5634d58e51ece80ab634892ee03' },
   },
   { id: 'dungeonjournal', title: 'Dungeon Journal', blurb: 'boss, loot and quest journal for every dungeon (by Exehn)', wago: 'dungeon-journal', folders: ['ForeverDungeonJournal'], optIn: true },
   {

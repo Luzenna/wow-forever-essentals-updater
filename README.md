@@ -236,7 +236,7 @@ every line would be voiced twice. Upstream's empty placeholder folders (e.g. the
 - This depends on how Wago's page is built. If Wago changes it, the affected addons fail with a message saying so, and the rest carry on.
 - Wago's `robots.txt` asks automated clients to stay out of `/download/`. To learn a zip's size this tool sends one small HEAD request (no file) to that path per Wago addon each time it checks, plus one page request; the zip itself comes from Wago's CDN. Only addons you have selected are checked. Don't select more than you use.
 
-**Forever Guide (fixed version).** It is only on CurseForge, where third-party downloads are off, so there is no source to ask for new releases. The tool installs one fixed file, version 1.39.24, from a fixed URL, and checks it against a recorded size and sha256. It does not look for newer versions: when the author releases one, the entry in `src/catalog/builtin.ts` has to be updated by hand.
+**Forever Guide (fixed version).** It is only on CurseForge, where third-party downloads are off, so there is no source to ask for new releases. The tool installs one fixed file, version 1.39.28, from a fixed URL, and checks it against a recorded size and sha256. It does not look for newer versions: when the author releases one, the entry in `src/catalog/builtin.ts` has to be updated by hand.
 
 Sources plug in through `src/sources/source.ts`; `src/sources/wago.ts` is the Wago one and `src/sources/fixed.ts` the fixed-URL one.
 
