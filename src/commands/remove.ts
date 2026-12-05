@@ -7,7 +7,7 @@ import { loadConfig, saveConfig } from '../config/config.ts';
 import { loadState, saveState, stateKey } from '../config/state.ts';
 import { loadCustom, removeCustom } from '../catalog/custom.ts';
 import { findChild } from '../disk/fold.ts';
-import { swapIn, workDirFor, legacyWorkDirFor, pendingJournal } from '../disk/swap.ts';
+import { swapIn, workDirFor, legacyWorkDirsFor, pendingJournal } from '../disk/swap.ts';
 import { acquireLock } from '../disk/lock.ts';
 import { devCopyReason } from '../disk/platform.ts';
 import { checkWowClosed } from './running.ts';
@@ -104,7 +104,7 @@ export async function uninstall(opts: Options, deps: Deps): Promise<number> {
     throw e;
   }
   try {
-    if (pendingJournal(workDir) || pendingJournal(legacyWorkDirFor(addons))) {
+    if (pendingJournal(workDir) || legacyWorkDirsFor(addons).some(pendingJournal)) {
       throw new UsageError('an interrupted install is waiting to be recovered; run update first, then remove');
     }
     const now = makeJobs();

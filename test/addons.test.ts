@@ -10,7 +10,8 @@ import { makePlan } from '../src/engine/plan.ts';
 import { saveConfig, loadConfig, DEFAULT_CONFIG } from '../src/config/config.ts';
 import { loadState, stateKey } from '../src/config/state.ts';
 import { migrateLegacy, appDirs } from '../src/config/paths.ts';
-import { workDirFor, legacyWorkDirFor } from '../src/disk/swap.ts';
+import { workDirFor, legacyWorkDirsFor } from '../src/disk/swap.ts';
+import { legacyInstanceRunning } from '../src/disk/lock.ts';
 import type { Config } from '../src/config/config.ts';
 import type { Source } from '../src/sources/source.ts';
 
@@ -103,20 +104,52 @@ test('an addon only installs folders it owns', async () => {
   }
 });
 
-test('an install interrupted under the old tool name is recovered', async () => {
-  const w = await world({ nodesight: NODESIGHT }, { selected: ['nodesight'] });
-  try {
-    const legacy = legacyWorkDirFor(w.addons);
-    assert.notEqual(legacy, workDirFor(w.addons));
-    const bak = path.join(legacy, 'bak-1');
-    writeTree(legacy, { 'bak-1/Old/Old.toc': toc('1.0.0') });
-    fs.writeFileSync(path.join(legacy, 'journal.json'), JSON.stringify({ bakDir: bak, moves: [], committed: true }));
-    assert.equal(await update({ yes: true }, w.deps), 0);
-    assert.ok(!fs.existsSync(legacy), 'old work dir cleaned up');
-    assert.ok(fs.existsSync(path.join(w.addons, 'NodeSight')));
-  } finally {
-    await w.srv.close();
-  }
+for (const [i, oldName] of [[0, '.wow-forever-essentals-updater'], [1, '.spoken-updater']] as const) {
+  test(`an install interrupted under the old tool name ${oldName} is recovered`, async () => {
+    const w = await world({ nodesight: NODESIGHT }, { selected: ['nodesight'] });
+    try {
+      const legacy = legacyWorkDirsFor(w.addons)[i];
+      assert.equal(path.basename(legacy), oldName);
+      assert.notEqual(legacy, workDirFor(w.addons));
+      const bak = path.join(legacy, 'bak-1');
+      writeTree(legacy, { 'bak-1/Old/Old.toc': toc('1.0.0') });
+      fs.writeFileSync(path.join(legacy, 'journal.json'), JSON.stringify({ bakDir: bak, moves: [], committed: true }));
+      assert.equal(await update({ yes: true }, w.deps), 0);
+      assert.ok(!fs.existsSync(legacy), 'old work dir cleaned up');
+      assert.ok(fs.existsSync(path.join(w.addons, 'NodeSight')));
+    } finally {
+      await w.srv.close();
+    }
+  });
+}
+
+test('settings are carried over from the misspelled essentals folder, which wins over spoken-updater', () => {
+  const home = tmpDir();
+  const env: NodeJS.ProcessEnv = process.platform === 'win32' ? { APPDATA: path.join(home, 'roaming'), LOCALAPPDATA: path.join(home, 'local') } : { XDG_CONFIG_HOME: path.join(home, 'cfg'), XDG_CACHE_HOME: path.join(home, 'cache') };
+  const misspelled = appDirs(env, 'wow-forever-essentals-updater').config;
+  const spoken = appDirs(env, 'spoken-updater').config;
+  const newDir = appDirs(env).config;
+  assert.equal(path.basename(newDir), 'wow-forever-essentials-updater');
+  assert.notEqual(misspelled, newDir);
+  writeTree(spoken, { 'config.json': JSON.stringify({ language: 'frFR' }) });
+  writeTree(misspelled, { 'config.json': JSON.stringify({ language: 'deDE' }), 'state.json': '{"schema":1,"installs":{}}' });
+
+  assert.equal(migrateLegacy(newDir, env), true);
+  assert.equal(loadConfig(newDir).language, 'deDE', 'the newest old name wins');
+  assert.ok(fs.existsSync(path.join(newDir, 'state.json')));
+  assert.ok(fs.existsSync(path.join(misspelled, 'config.json')), 'copied, not moved: the old exe keeps working');
+  assert.equal(migrateLegacy(newDir, env), false, 'only once');
+});
+
+test('a copy running under the misspelled name blocks the legacy recovery, one that is gone does not', () => {
+  const home = tmpDir();
+  const env: NodeJS.ProcessEnv = process.platform === 'win32' ? { APPDATA: path.join(home, 'roaming'), LOCALAPPDATA: path.join(home, 'local') } : { XDG_CONFIG_HOME: path.join(home, 'cfg'), XDG_CACHE_HOME: path.join(home, 'cache') };
+  const dir = appDirs(env, 'wow-forever-essentals-updater').config;
+  assert.equal(legacyInstanceRunning(env), false);
+  writeTree(dir, { 'wow-forever-essentals-updater.lock': String(process.ppid) });
+  assert.equal(legacyInstanceRunning(env), true);
+  writeTree(dir, { 'wow-forever-essentals-updater.lock': '999999' });
+  assert.equal(legacyInstanceRunning(env), false);
 });
 
 test('settings are carried over from spoken-updater once, and never overwritten', () => {

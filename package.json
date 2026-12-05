@@ -1,5 +1,5 @@
 {
-  "name": "wow-forever-essentals-updater",
+  "name": "wow-forever-essentials-updater",
   "version": "0.1.0",
   "description": "Install and update the essential addons for WoW: Forever (Spoken, LuzennaForever, NodeSight, Dialogue UI)",
   "type": "module",

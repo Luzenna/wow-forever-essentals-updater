@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import * as log from '../ui/log.ts';
 import { cachePath, remainingBytes } from '../net/download.ts';
-import { workDirFor, legacyWorkDirFor, recover, pendingJournal, removeLeftovers } from '../disk/swap.ts';
+import { workDirFor, legacyWorkDirsFor, recover, pendingJournal, removeLeftovers } from '../disk/swap.ts';
 import { acquireLock, legacyInstanceRunning } from '../disk/lock.ts';
 import { checkWowClosed } from './running.ts';
 import { colorOn, paint, sym } from '../ui/term.ts';
@@ -31,7 +31,7 @@ export async function update(opts: Options, deps: Deps): Promise<number> {
   for (const w of problems) log.warn(w);
   const workDir = workDirFor(addons);
   // The old tool's work dir is only ours to recover while no old copy is running (its lock is separate from ours).
-  const legacyDirs = legacyInstanceRunning(deps.env as unknown as NodeJS.ProcessEnv | undefined) ? [] : [legacyWorkDirFor(addons)];
+  const legacyDirs = legacyInstanceRunning(deps.env as unknown as NodeJS.ProcessEnv | undefined) ? [] : legacyWorkDirsFor(addons);
   const pending = pendingJournal(workDir) || legacyDirs.some(pendingJournal);
   log.info(`AddOns folder: ${addons}`);
   if (!fs.existsSync(addons)) log.info('  (does not exist yet; it will be created)');

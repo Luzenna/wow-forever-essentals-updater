@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { selfUpdate, selfAssetName, swapExecutable, trySelfUpdate, newerSelfVersion, menuSelfUpdate, RELAUNCHED } from '../src/selfupdate.ts';
+import { selfUpdate, selfAssetName, swapExecutable, trySelfUpdate, newerSelfVersion, menuSelfUpdate, RELAUNCHED, SELF_REPO } from '../src/selfupdate.ts';
 import type { spawnSync } from 'node:child_process';
 
 type Seams = NonNullable<Parameters<typeof trySelfUpdate>[2]>;
@@ -27,8 +27,8 @@ function fakeFetch(tag: string, body: Buffer, { digest = true, extra = {} }: { d
 }
 
 test('asset names per platform', () => {
-  assert.equal(selfAssetName('win32', 'x64'), 'wow-forever-essentals-updater.exe');
-  assert.equal(selfAssetName('linux', 'x64'), 'wow-forever-essentals-updater-linux-x64');
+  assert.equal(selfAssetName('win32', 'x64'), 'wow-forever-essentials-updater.exe');
+  assert.equal(selfAssetName('linux', 'x64'), 'wow-forever-essentials-updater-linux-x64');
   assert.equal(selfAssetName('darwin', 'arm64'), null);
   assert.equal(selfAssetName('linux', 'arm64'), null);
 });
@@ -166,4 +166,70 @@ test('a real child process: its exit code comes back and it sees the do-not-upda
   const real = { ...t.seams, exe: process.execPath, args: ['-e', `process.exit(process.env.${RELAUNCHED} === '1' ? 7 : 1)`], spawn: undefined };
   await trySelfUpdate('1.0.0', '/cache', real as Seams);
   assert.deepEqual(t.calls.exit, [7]);
+});
+
+// ---- the rename from "essentals" to "essentials" must not strand existing installs ----
+
+const root = path.resolve(import.meta.dirname, '..');
+/** What every build before the spelling fix looks for in the latest release (its selfAssetName). */
+const OLD_ASSETS = ['wow-forever-essentals-updater.exe', 'wow-forever-essentals-updater-linux-x64'];
+
+test('the self-update repo and asset names match what the build and release publish', () => {
+  const build = fs.readFileSync(path.join(root, 'scripts', 'build.mjs'), 'utf8');
+  for (const [platform, ext] of [['win32', 'wow-forever-essentials-updater.exe'], ['linux', 'wow-forever-essentials-updater-linux-x64']] as const) {
+    const name = selfAssetName(platform, 'x64')!;
+    assert.equal(name, ext);
+    assert.ok(build.includes(`out: '${name}'`), `scripts/build.mjs produces ${name}`);
+  }
+  assert.equal(SELF_REPO, 'Luzenna/wow-forever-essentials-updater');
+  assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).name, 'wow-forever-essentials-updater');
+});
+
+test('releases keep shipping the misspelled asset names so old installs can find the update', () => {
+  const rel = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');
+  for (const name of [...OLD_ASSETS, ...['wow-forever-essentials-updater.exe', 'wow-forever-essentials-updater-linux-x64']]) {
+    assert.ok(rel.includes(`dist/${name}\n`), `release.yml attaches ${name}`);
+  }
+  assert.ok(rel.includes('cp dist/wow-forever-essentials-updater.exe dist/wow-forever-essentals-updater.exe'));
+  assert.ok(rel.includes('cp dist/wow-forever-essentials-updater-linux-x64 dist/wow-forever-essentals-updater-linux-x64'));
+});
+
+test('a release carrying both the new and the misspelled assets updates a current client with the right file', async () => {
+  const dir = tmp();
+  const exe = path.join(dir, 'wow-forever-essentals-updater'); // an old install keeps its file name on disk
+  fs.writeFileSync(exe, 'old');
+  const body = Buffer.from('the new binary');
+  const wrong = Buffer.from('decoy');
+  const urls: string[] = [];
+  const fetchImpl = (async (url: Parameters<typeof fetch>[0]) => {
+    urls.push(String(url));
+    if (String(url).includes('/releases/latest')) {
+      const asset = (name: string, b: Buffer, href: string) => ({ name, size: b.length, browser_download_url: href, digest: `sha256:${crypto.createHash('sha256').update(b).digest('hex')}` });
+      return Response.json({ tag_name: 'v3.0.0', draft: false, prerelease: false, assets: [
+        asset('SHA256SUMS.txt', wrong, 'https://example/sums'),
+        asset('wow-forever-essentals-updater-linux-x64', wrong, 'https://example/old'),
+        asset('wow-forever-essentials-updater-linux-x64', body, 'https://example/new'),
+      ] });
+    }
+    return new Response((String(url) === 'https://example/new' ? body : wrong) as unknown as BodyInit);
+  }) as typeof fetch;
+  const r = await selfUpdate({ version: '2.0.0', exe, cacheDir: path.join(dir, 'cache'), platform: 'linux', arch: 'x64', fetchImpl, verify: () => {} });
+  assert.equal(r, 'updated');
+  assert.equal(fs.readFileSync(exe, 'utf8'), 'the new binary', 'the correctly spelled asset was used');
+  assert.ok(urls[0].startsWith(`https://api.github.com/repos/${SELF_REPO}/releases/latest`));
+  assert.ok(urls.includes('https://example/new') && !urls.includes('https://example/old'));
+});
+
+test('the restarted new copy is told the version it replaced, so an old install can say it was updated', async () => {
+  const calls: { env?: NodeJS.ProcessEnv }[] = [];
+  let code = -1;
+  await trySelfUpdate('2.0.0', tmp(), {
+    isSea: true, exe: path.join(tmp(), 'wow-forever-essentals-updater'), args: ['--yes'], env: {},
+    update: async () => 'updated',
+    spawn: ((_exe: string, _args: string[], opts: { env?: NodeJS.ProcessEnv }) => { calls.push(opts); return { status: 0 }; }) as unknown as typeof import('node:child_process').spawnSync,
+    exit: (c) => { code = c; },
+  });
+  assert.equal(code, 0);
+  assert.equal(calls[0].env?.WFE_RELAUNCHED, '1');
+  assert.equal(calls[0].env?.WFE_UPDATED_FROM, '2.0.0');
 });

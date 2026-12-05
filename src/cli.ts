@@ -1,4 +1,4 @@
-// wow-forever-essentals-updater: install and update the essential addons for
+// wow-forever-essentials-updater: install and update the essential addons for
 // World of Warcraft: Forever (Spoken, LuzennaForever, NodeSight, Dialogue UI).
 // The entry point is main.js; this file only exports main() so tests can call it.
 import { parseArgs } from 'node:util';
@@ -28,9 +28,9 @@ import type { IO } from './ui/prompts.ts';
 // Stamped in by scripts/build.mjs from package.json (CI sets it to the release version).
 const VERSION = globalThis.__APP_VERSION__ ?? 'dev';
 
-const HELP = `wow-forever-essentals-updater ${VERSION} - essential addons for WoW: Forever
+const HELP = `wow-forever-essentials-updater ${VERSION} - essential addons for WoW: Forever
 
-Usage: wow-forever-essentals-updater [command] [options]
+Usage: wow-forever-essentials-updater [command] [options]
 
 With no command in an interactive terminal, a menu opens: install/update, select addons,
 status, settings. With --yes, or when not interactive, it installs/updates what is selected.
@@ -54,7 +54,7 @@ Options:
   --pin <version>   with install --only <item>: install that version and hold it there
   --unpin           with install --only <item>: stop holding the version
   --overwrite-dev   replace a folder that looks like your own working copy (a link or a .git folder)
-  --no-self-update  don't check GitHub for a newer wow-forever-essentals-updater first
+  --no-self-update  don't check GitHub for a newer wow-forever-essentials-updater first
   --pause-on-exit   wait for Enter (max 30 s) before closing the window
   --verbose, -v     more detail
   --version, --help
@@ -100,7 +100,7 @@ export async function main(argv: string[], test: { interactive?: boolean; deps?:
 
   const dirs = test.deps?.configDir ? { config: test.deps.configDir, cache: test.deps.cacheDir ?? '' } : appDirs();
   if (!test.deps?.configDir && migrateLegacy(dirs.config)) {
-    log.info(`Carried your settings over from spoken-updater to ${dirs.config}`);
+    log.info(`Carried your settings over from the old folder to ${dirs.config}`);
   }
   const cfg = loadConfig(dirs.config);
   const deps = {

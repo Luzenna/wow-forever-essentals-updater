@@ -10,13 +10,13 @@ import { HttpError, USER_AGENT, withRetry } from './net/http.ts';
 import { download } from './net/download.ts';
 import type { SelfUpdater } from './types.ts';
 
-export const SELF_REPO = 'Luzenna/wow-forever-essentals-updater';
+export const SELF_REPO = 'Luzenna/wow-forever-essentials-updater';
 
 /** Release asset for this platform, or null when we don't ship one. */
 export function selfAssetName(platform: NodeJS.Platform = process.platform, arch: string = process.arch): string | null {
   if (arch !== 'x64') return null;
-  if (platform === 'win32') return 'wow-forever-essentals-updater.exe';
-  if (platform === 'linux') return 'wow-forever-essentals-updater-linux-x64';
+  if (platform === 'win32') return 'wow-forever-essentials-updater.exe';
+  if (platform === 'linux') return 'wow-forever-essentials-updater-linux-x64';
   return null;
 }
 
@@ -74,7 +74,7 @@ export async function selfUpdate(o: {
   const sha = a?.digest && /^sha256:([0-9a-f]{64})$/i.exec(a.digest)?.[1].toLowerCase();
   if (!a || !sha) throw new Error(`release ${rel.tag_name} has no verifiable ${name}`);
 
-  log.info(`Updating wow-forever-essentals-updater ${o.version} -> ${latest}...`);
+  log.info(`Updating wow-forever-essentials-updater ${o.version} -> ${latest}...`);
   const dest = path.join(o.cacheDir, 'self', latest, name);
   const { file } = await download(
     { name, url: a.browser_download_url, size: a.size, sha256: sha },
@@ -183,7 +183,7 @@ export async function trySelfUpdate(
   try {
     updated = (await (seams.update ?? selfUpdate)({ version, exe, cacheDir })) === 'updated';
   } catch (e) {
-    log.warn(`Could not check for a wow-forever-essentals-updater update: ${(e as Error)?.message ?? e}`);
+    log.warn(`Could not check for a wow-forever-essentials-updater update: ${(e as Error)?.message ?? e}`);
   }
   if (!updated) return;
 

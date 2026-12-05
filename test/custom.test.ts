@@ -341,7 +341,7 @@ test('remove deletes only that addon, keeps WTF, and forgets it', async () => {
     assert.deepEqual(loadState(w.configDir).installs[stateKey(w.addons)], {});
     assert.deepEqual(loadConfig(w.configDir).selected, [], 'not selected any more, so it will not come back');
     assert.deepEqual(loadCustom(w.configDir).entries, [], 'the custom entry is gone');
-    assert.ok(!fs.existsSync(path.join(w.addons, '..', '.wow-forever-essentals-updater')), 'work dir cleaned up');
+    assert.ok(!fs.existsSync(path.join(w.addons, '..', '.wow-forever-essentials-updater')), 'work dir cleaned up');
     assert.equal(await uninstall({ only: ['nodesight'], yes: true }, w.deps), 0, 'removing twice is fine');
   } finally {
     await w.srv.close();

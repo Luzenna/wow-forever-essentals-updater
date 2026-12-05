@@ -1,12 +1,12 @@
-// Where this tool keeps its files. Windows: %APPDATA%\wow-forever-essentals-updater (cache
+// Where this tool keeps its files. Windows: %APPDATA%\wow-forever-essentials-updater (cache
 // under %LOCALAPPDATA%). Linux: XDG dirs (~/.config, ~/.cache).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const APP = 'wow-forever-essentals-updater';
-/** This tool's earlier name; its config and state are carried over once. */
-export const LEGACY_APP = 'spoken-updater';
+export const APP = 'wow-forever-essentials-updater';
+/** This tool's earlier names, newest first (the second is the old misspelling "essentals"); their config and state are carried over once. */
+export const LEGACY_APPS = ['wow-forever-essentals-updater', 'spoken-updater'];
 
 export function appDirs(env: NodeJS.ProcessEnv = process.env, app: string = APP) {
   const home = env.WFE_UPDATER_HOME || (app === APP ? env.SPOKEN_UPDATER_HOME : undefined);
@@ -22,24 +22,28 @@ export function appDirs(env: NodeJS.ProcessEnv = process.env, app: string = APP)
 }
 
 /**
- * Carry config.json and state.json over from spoken-updater's folder the first time
- * this tool runs (copied, never moved, so the old install keeps working). Does nothing
- * once config.json or state.json exists here. Returns true when something was copied.
+ * Carry config.json and state.json over from the folder of an earlier name (the newest
+ * one that has any) the first time this tool runs (copied, never moved, so the old install
+ * keeps working). Does nothing once config.json or state.json exists here. Returns true
+ * when something was copied.
  * `dir` is the new config dir.
  */
 export function migrateLegacy(dir: string, env: NodeJS.ProcessEnv = process.env) {
   if (env.WFE_UPDATER_HOME || env.SPOKEN_UPDATER_HOME) return false; // an explicit home is never "legacy"
   if (['config.json', 'state.json'].some((f) => fs.existsSync(path.join(dir, f)))) return false;
-  const old = appDirs(env, LEGACY_APP).config;
-  let copied = false;
-  for (const f of ['config.json', 'state.json']) {
-    const src = path.join(old, f);
-    if (!fs.existsSync(src)) continue;
-    fs.mkdirSync(dir, { recursive: true });
-    fs.copyFileSync(src, path.join(dir, f));
-    copied = true;
+  for (const app of LEGACY_APPS) {
+    const old = appDirs(env, app).config;
+    let copied = false;
+    for (const f of ['config.json', 'state.json']) {
+      const src = path.join(old, f);
+      if (!fs.existsSync(src)) continue;
+      fs.mkdirSync(dir, { recursive: true });
+      fs.copyFileSync(src, path.join(dir, f));
+      copied = true;
+    }
+    if (copied) return true;
   }
-  return copied;
+  return false;
 }
 
 export function readJson(file: string): any {

@@ -3,14 +3,14 @@
 // next run finish or undo a swap interrupted by a crash or power loss.
 //
 // Work dir layout (next to the real AddOns dir, on the same filesystem, so renames are atomic):
-//   Interface/.wow-forever-essentals-updater/journal.json
-//   Interface/.wow-forever-essentals-updater/bak-<id>/<Folder>
-//   Interface/.wow-forever-essentals-updater/staging-<id>/...
+//   Interface/.wow-forever-essentials-updater/journal.json
+//   Interface/.wow-forever-essentials-updater/bak-<id>/<Folder>
+//   Interface/.wow-forever-essentials-updater/staging-<id>/...
 import fs from 'node:fs';
 import path from 'node:path';
 import { findChild } from './fold.ts';
 
-const WORK_DIR = '.wow-forever-essentals-updater';
+const WORK_DIR = '.wow-forever-essentials-updater';
 
 export interface Move {
   kind: 'backup' | 'install';
@@ -25,7 +25,7 @@ export interface Journal {
 export type RenameFn = (from: string, to: string) => void;
 
 /**
- * Interface/.wow-forever-essentals-updater for an AddOns folder. AddOns may be a symlink or
+ * Interface/.wow-forever-essentials-updater for an AddOns folder. AddOns may be a symlink or
  * junction to another drive (a common way to save space on the Deck), so the
  * work dir sits next to its real location to keep renames on one filesystem.
  */
@@ -37,9 +37,10 @@ export function workDirFor(addons: string): string {
   return path.join(path.dirname(real), WORK_DIR);
 }
 
-/** The work dir of spoken-updater, this tool's earlier name; an interrupted install may still be waiting there. */
-export function legacyWorkDirFor(addons: string): string {
-  return path.join(path.dirname(workDirFor(addons)), '.spoken-updater');
+/** The work dirs of this tool's earlier names (the misspelled one, spoken-updater); an interrupted install may still be waiting in one. */
+export function legacyWorkDirsFor(addons: string): string[] {
+  const parent = path.dirname(workDirFor(addons));
+  return ['.wow-forever-essentals-updater', '.spoken-updater'].map((d) => path.join(parent, d));
 }
 
 const sleepSync = (ms: number): 'ok' | 'not-equal' | 'timed-out' => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);

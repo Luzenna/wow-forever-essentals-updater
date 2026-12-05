@@ -48,7 +48,7 @@ async function offerSelfUpdate(deps: Deps, self: SelfUpdater, io: IO, version: s
   else deps.notify?.('WoW Forever: updater update', `Version ${next} is available${version ? ` (you have ${version})` : ''}`);
   // Auto update mode does not ask. A failed try is remembered like a no, so it is not repeated every cycle.
   const ans = auto ? 'y' : (await io.ask(`
-  ${paint('yellow', `wow-forever-essentals-updater ${next} is available${version ? ` (you have ${version})` : ''}.`)}
+  ${paint('yellow', `wow-forever-essentials-updater ${next} is available${version ? ` (you have ${version})` : ''}.`)}
   Update and restart now? [y/N] `)).trim();
   declined.add(next);
   if (/^y(es)?$/i.test(ans)) {

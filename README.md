@@ -1,4 +1,4 @@
-# wow-forever-essentals-updater
+# wow-forever-essentials-updater
 
 Installs and updates the essential addons for **World of Warcraft: Forever** (1.60.x, Interface 16001), on Windows 10/11 and the Steam Deck. Pick the addons you want in a menu, then install or update them in one go.
 
@@ -65,16 +65,16 @@ What would you like to do?
 All four addons are selected by default. Commands skip the menu:
 
 ```
-wow-forever-essentals-updater                     menu (or, with --yes / no terminal, update)
-wow-forever-essentals-updater update              install or update the selected addons
-wow-forever-essentals-updater status              installed vs latest for every item
-wow-forever-essentals-updater update --dry-run    show what would happen
-wow-forever-essentals-updater install --only nodesight
-wow-forever-essentals-updater add owner/name       add an addon from GitHub (see Your own addons)
-wow-forever-essentals-updater remove --only nodesight   uninstall an addon (settings are kept)
-wow-forever-essentals-updater detect              list the AddOns folders found
-wow-forever-essentals-updater clean               prune the download cache
-wow-forever-essentals-updater --lang frFR         also install the French Spoken voice packs
+wow-forever-essentials-updater                     menu (or, with --yes / no terminal, update)
+wow-forever-essentials-updater update              install or update the selected addons
+wow-forever-essentials-updater status              installed vs latest for every item
+wow-forever-essentials-updater update --dry-run    show what would happen
+wow-forever-essentials-updater install --only nodesight
+wow-forever-essentials-updater add owner/name       add an addon from GitHub (see Your own addons)
+wow-forever-essentials-updater remove --only nodesight   uninstall an addon (settings are kept)
+wow-forever-essentials-updater detect              list the AddOns folders found
+wow-forever-essentials-updater clean               prune the download cache
+wow-forever-essentials-updater --lang frFR         also install the French Spoken voice packs
 ```
 
 From source (needs Node 24+): `npm install`, then `npm start`.
@@ -99,7 +99,7 @@ From source (needs Node 24+): `npm install`, then `npm start`.
 
 ### Steam Deck
 
-1. Switch to Desktop Mode and copy `wow-forever-essentals-updater-linux-x64` to your home folder, e.g. `~/wfe-updater`.
+1. Switch to Desktop Mode and copy `wow-forever-essentials-updater-linux-x64` to your home folder, e.g. `~/wfe-updater`.
 2. Run `chmod +x ~/wfe-updater` in Konsole, then `~/wfe-updater`.
 3. Optional: in Steam, choose *Add a Non-Steam Game*, pick the file, and set its launch options to `--yes --pause-on-exit` (this installs or updates what you selected, with no menu).
 
@@ -109,14 +109,14 @@ The tool searches for your WoW install under:
 
 ### Windows
 
-Run `wow-forever-essentals-updater.exe` in a terminal, or double-click it. The tool finds WoW through Battle.net's `product.db`, the Battle.net config, the registry, and the common install folders.
+Run `wow-forever-essentials-updater.exe` in a terminal, or double-click it. The tool finds WoW through Battle.net's `product.db`, the Battle.net config, the registry, and the common install folders.
 
 ## Config
 
-- **Windows:** `%APPDATA%\wow-forever-essentals-updater\config.json`. The cache is in `%LOCALAPPDATA%\wow-forever-essentals-updater\cache`.
-- **Linux:** `~/.config/wow-forever-essentals-updater/config.json`. The cache is in `~/.cache/wow-forever-essentals-updater`.
+- **Windows:** `%APPDATA%\wow-forever-essentials-updater\config.json`. The cache is in `%LOCALAPPDATA%\wow-forever-essentials-updater\cache`.
+- **Linux:** `~/.config/wow-forever-essentials-updater/config.json`. The cache is in `~/.cache/wow-forever-essentials-updater`.
 
-The first run copies `config.json` and `state.json` from the old `spoken-updater` folder, if there is one, so nothing needs redoing.
+The first run copies `config.json` and `state.json` from an older folder, if there is one (`wow-forever-essentals-updater`, the old misspelling, or `spoken-updater`), so nothing needs redoing.
 
 When an addon "couldn't check for updates", the reason is shown on its row and appended to `errors.log` in the same folder (trimmed at 128 KB), with the time and the addon.
 
@@ -245,9 +245,9 @@ Sources plug in through `src/sources/source.ts`; `src/sources/wago.ts` is the Wa
 1. **WoW should be closed (optional check, off by default).** With `check_wow_running` on and `Wow*.exe` running (including under Wine/Proton) the tool warns that updates only show after /reload and that Windows may refuse to replace a file the game has open, and asks whether to continue (default no). With `--yes` or no terminal it refuses unless you pass `--force`.
 2. **Disk space is checked first**, for both the download cache and the AddOns drive.
 3. **Downloads resume and retry.** They resume with HTTP Range and retry with backoff.
-4. **Zips are unpacked into `Interface/.wow-forever-essentals-updater`**, on the same drive as AddOns. Paths are normalised (backslashes, wrapper folders, double nesting) and unsafe paths are refused.
+4. **Zips are unpacked into `Interface/.wow-forever-essentials-updater`**, on the same drive as AddOns. Paths are normalised (backslashes, wrapper folders, double nesting) and unsafe paths are refused.
 5. **Each addon only writes its own folders.** Spoken writes folders named `Spoken*`; LuzennaForever, NodeSight and Dialogue UI write `LuzennaForever`, `NodeSight` and `DialogueUI`. Everything else in the zip is ignored, and other addons and `WTF/` are never touched. The Spoken zips also contain `VoiceOverRedux` and `ZoneLore`. These are empty placeholders named after the addons' old names, only useful for carrying over settings from those old addons, so they are not installed.
-6. **Folders are swapped in by renaming.** Old folders move to a backup and new ones move in. If anything fails, everything is moved back. A journal lets the next run finish or undo a swap that was interrupted by a crash (including one left by the old `spoken-updater` name).
+6. **Folders are swapped in by renaming.** Old folders move to a backup and new ones move in. If anything fails, everything is moved back. A journal lets the next run finish or undo a swap that was interrupted by a crash (including one left under an old name: `.wow-forever-essentals-updater` or `.spoken-updater`).
 7. **A folder that is in use is replaced in place.** Windows refuses to rename a folder while any program is working inside it (a terminal or editor opened in that folder). In that case the folder's contents are moved to the backup and the new files are moved into the same folder, with the same rollback on failure. If a file inside is itself held open, nothing is changed and the message says which folder to free up.
 
 ## Development
@@ -255,7 +255,7 @@ Sources plug in through `src/sources/source.ts`; `src/sources/wago.ts` is the Wa
 ```
 npm run typecheck  # tsc --noEmit
 npm test           # node:test, no network, fake zips and fake WoW/Steam Deck trees
-npm run build      # dist/wow-forever-essentals-updater.exe and dist/wow-forever-essentals-updater-linux-x64
+npm run build      # dist/wow-forever-essentials-updater.exe and dist/wow-forever-essentials-updater-linux-x64
 make               # same, via make
 ```
 

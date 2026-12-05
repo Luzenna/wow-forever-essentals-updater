@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`wow-forever-essentals-updater` (formerly `spoken-updater`): a Node 24+ ESM CLI written in TypeScript (run directly by Node's type stripping, type-checked with `tsc --noEmit`, bundled by esbuild) that installs and updates a chosen set of addons for WoW: Forever on Windows and Steam Deck (Linux): Spoken (addon + voice packs), LuzennaForever, NodeSight and Dialogue UI. With no command in a terminal it opens an interactive menu. It ships as Node single-executable binaries. See `README.md` for user-facing behaviour, flags, config and release rules.
+`wow-forever-essentials-updater` (formerly `spoken-updater`): a Node 24+ ESM CLI written in TypeScript (run directly by Node's type stripping, type-checked with `tsc --noEmit`, bundled by esbuild) that installs and updates a chosen set of addons for WoW: Forever on Windows and Steam Deck (Linux): Spoken (addon + voice packs), LuzennaForever, NodeSight and Dialogue UI. With no command in a terminal it opens an interactive menu. It ships as Node single-executable binaries. See `README.md` for user-facing behaviour, flags, config and release rules.
 
 ## Commands
 
@@ -15,7 +15,7 @@ npm run typecheck              # tsc --noEmit (strict); CI runs it before the te
 npm test                       # node --test "test/*.test.ts" — no network
 node --test test/app.test.ts   # one test file
 node --test --test-name-pattern="<regex>" test/app.test.ts   # one test
-npm run build                  # dist/wow-forever-essentals-updater.exe + dist/wow-forever-essentals-updater-linux-x64
+npm run build                  # dist/wow-forever-essentials-updater.exe + dist/wow-forever-essentials-updater-linux-x64
 node scripts/build.mjs win-x64 # or linux-x64 (also `make windows` / `make linux`)
 ```
 
@@ -84,10 +84,10 @@ PYTHONUTF8=1 "$TEMP/wfe-venv/Scripts/python" scripts/ui/select-addons.py        
 
 ## Releases
 
-Failed checks on the user's machine are written to `errors.log` in the config folder (`%APPDATA%\wow-forever-essentals-updater` on Windows); read it first when a row says "couldn't check for updates".
+Failed checks on the user's machine are written to `errors.log` in the config folder (`%APPDATA%\wow-forever-essentials-updater` on Windows); read it first when a row says "couldn't check for updates".
 
 
-Pushes to `main` touching `src/`, `scripts/`, `tsconfig.json` or `package*.json` auto-release via `.github/workflows/release.yml`. The version bump is driven by commit subject markers: `#minor`/`[minor]`, `#major`/`[major]`, `#norelease`, `#release` (default is patch). Mind these markers when writing commit messages. Releases publish only the `wow-forever-essentals-updater` binaries (the old `spoken-updater`-named copies were dropped once the existing installs had updated; releases up to v1.1.1 still carry them). `SELF_REPO` in `src/selfupdate.ts` must match the real GitHub repo name.
+Pushes to `main` touching `src/`, `scripts/`, `tsconfig.json` or `package*.json` auto-release via `.github/workflows/release.yml`. The version bump is driven by commit subject markers: `#minor`/`[minor]`, `#major`/`[major]`, `#norelease`, `#release` (default is patch). Mind these markers when writing commit messages. Releases publish the `wow-forever-essentials-updater` binaries plus byte-identical copies under the old misspelled names (`wow-forever-essentals-updater*`): installs from before the spelling fix look for those asset names when they self-update, so keep them until those installs are gone (`test/selfupdate.test.ts` guards this). The `spoken-updater`-named copies were dropped earlier (releases up to v1.1.1 still carry them). The old misspelled config folder, lock file and `.wow-forever-essentals-updater` work dir are still read (`LEGACY_APPS` in `config/paths.ts`, `legacyWorkDirsFor` in `disk/swap.ts`). `SELF_REPO` in `src/selfupdate.ts` must match the real GitHub repo name.
 
 `.github/workflows/ci.yml` runs the type check, the tests (Linux and Windows) and a Linux build with smoke test on every branch push and pull request; pushes to `main` get the same checks from the release workflow.
 

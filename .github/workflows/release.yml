@@ -158,14 +158,22 @@ jobs:
       - name: Smoke test the Linux executable
         run: |
           set -euo pipefail
-          out=$(./dist/wow-forever-essentals-updater-linux-x64 --version)
+          out=$(./dist/wow-forever-essentials-updater-linux-x64 --version)
           echo "reported version: $out"
           test "$out" = "${{ needs.version.outputs.version }}"
-          ./dist/wow-forever-essentals-updater-linux-x64 --help > /dev/null
-          HOME=$(mktemp -d) ./dist/wow-forever-essentals-updater-linux-x64 detect || test $? -eq 2
+          ./dist/wow-forever-essentials-updater-linux-x64 --help > /dev/null
+          HOME=$(mktemp -d) ./dist/wow-forever-essentials-updater-linux-x64 detect || test $? -eq 2
+
+      # Installs made before the spelling fix ("essentals") look for these asset names when they
+      # self-update; without them they would never find this release. Same bytes, old names.
+      - name: Legacy asset names (misspelled)
+        run: |
+          set -euo pipefail
+          cp dist/wow-forever-essentials-updater.exe dist/wow-forever-essentals-updater.exe
+          cp dist/wow-forever-essentials-updater-linux-x64 dist/wow-forever-essentals-updater-linux-x64
 
       - name: Checksums
-        run: cd dist && sha256sum wow-forever-essentals-updater.exe wow-forever-essentals-updater-linux-x64 > SHA256SUMS.txt && cat SHA256SUMS.txt
+        run: cd dist && sha256sum wow-forever-essentials-updater.exe wow-forever-essentials-updater-linux-x64 wow-forever-essentals-updater.exe wow-forever-essentals-updater-linux-x64 > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
         with:
@@ -185,10 +193,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          out=$(./dist/wow-forever-essentals-updater.exe --version | tr -d '\r')
+          out=$(./dist/wow-forever-essentials-updater.exe --version | tr -d '\r')
           echo "reported version: $out"
           test "$out" = "${{ needs.version.outputs.version }}"
-          ./dist/wow-forever-essentals-updater.exe --help > /dev/null
+          ./dist/wow-forever-essentials-updater.exe --help > /dev/null
 
   release:
     needs: [version, build, smoke-windows]
@@ -206,20 +214,23 @@ jobs:
         with:
           tag_name: ${{ needs.version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: wow-forever-essentals-updater ${{ needs.version.outputs.version }}
+          name: wow-forever-essentials-updater ${{ needs.version.outputs.version }}
           generate_release_notes: true
           body: |
-            ## wow-forever-essentals-updater ${{ needs.version.outputs.version }}
+            ## wow-forever-essentials-updater ${{ needs.version.outputs.version }}
 
             Installs and updates the essential addons for WoW Forever: Spoken, LuzennaForever, NodeSight and Dialogue UI. Run it with no arguments for a menu.
 
             ### Download
-            - `wow-forever-essentals-updater.exe`: Windows 10/11 64-bit.
-            - `wow-forever-essentals-updater-linux-x64`: Linux x64 / Steam Deck. `chmod +x` it, then run it from Konsole.
+            - `wow-forever-essentials-updater.exe`: Windows 10/11 64-bit.
+            - `wow-forever-essentials-updater-linux-x64`: Linux x64 / Steam Deck. `chmod +x` it, then run it from Konsole.
             - `SHA256SUMS.txt`: checksums.
+            - `wow-forever-essentals-updater.exe` and `wow-forever-essentals-updater-linux-x64` (misspelled): identical copies kept only so installs from before the rename can still update themselves. Use the names above.
 
             First time on a new machine: run `detect` to see which AddOns folder it found.
           files: |
+            dist/wow-forever-essentials-updater.exe
+            dist/wow-forever-essentials-updater-linux-x64
             dist/wow-forever-essentals-updater.exe
             dist/wow-forever-essentals-updater-linux-x64
             dist/SHA256SUMS.txt

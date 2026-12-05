@@ -11,7 +11,7 @@ export class HttpError extends Error {
   }
 }
 
-export const USER_AGENT = 'wow-forever-essentals-updater (+https://github.com/Luzenna/wow-forever-essentals-updater)';
+export const USER_AGENT = 'wow-forever-essentials-updater (+https://github.com/Luzenna/wow-forever-essentials-updater)';
 
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 

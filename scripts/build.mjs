@@ -5,7 +5,7 @@
 //      snapshot, so the blob is portable across platforms)
 //   3. the official node binary of the same version is downloaded for each target,
 //      checked against nodejs.org's SHASUMS256.txt, and the blob is injected into it
-// Output: dist/wow-forever-essentals-updater.exe and dist/wow-forever-essentals-updater-linux-x64
+// Output: dist/wow-forever-essentials-updater.exe and dist/wow-forever-essentials-updater-linux-x64
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -22,8 +22,8 @@ const NODE = process.version; // the blob format must match the runtime it's inj
 const FUSE = 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2';
 
 const TARGETS = [
-  { name: 'win-x64', archive: `node-${NODE}-win-x64.zip`, member: `node-${NODE}-win-x64/node.exe`, out: 'wow-forever-essentals-updater.exe' },
-  { name: 'linux-x64', archive: `node-${NODE}-linux-x64.tar.gz`, member: `node-${NODE}-linux-x64/bin/node`, out: 'wow-forever-essentals-updater-linux-x64' },
+  { name: 'win-x64', archive: `node-${NODE}-win-x64.zip`, member: `node-${NODE}-win-x64/node.exe`, out: 'wow-forever-essentials-updater.exe' },
+  { name: 'linux-x64', archive: `node-${NODE}-linux-x64.tar.gz`, member: `node-${NODE}-linux-x64/bin/node`, out: 'wow-forever-essentials-updater-linux-x64' },
 ];
 
 const only = process.argv.slice(2);
@@ -39,7 +39,7 @@ await esbuild.build({
   format: 'cjs',
   target: 'node24',
   outfile: path.join(build, 'bundle.cjs'),
-  banner: { js: `// wow-forever-essentals-updater ${pkg.version}` },
+  banner: { js: `// wow-forever-essentials-updater ${pkg.version}` },
   define: { 'globalThis.__APP_VERSION__': JSON.stringify(pkg.version) },
   logLevel: 'warning',
 });

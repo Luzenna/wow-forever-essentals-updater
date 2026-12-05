@@ -42,8 +42,8 @@ jobs:
       - name: Smoke test the Linux executable
         run: |
           set -euo pipefail
-          out=$(./dist/wow-forever-essentals-updater-linux-x64 --version)
+          out=$(./dist/wow-forever-essentials-updater-linux-x64 --version)
           echo "reported version: $out"
           test -n "$out"
-          ./dist/wow-forever-essentals-updater-linux-x64 --help > /dev/null
-          HOME=$(mktemp -d) ./dist/wow-forever-essentals-updater-linux-x64 detect || test $? -eq 2
+          ./dist/wow-forever-essentials-updater-linux-x64 --help > /dev/null
+          HOME=$(mktemp -d) ./dist/wow-forever-essentials-updater-linux-x64 detect || test $? -eq 2
